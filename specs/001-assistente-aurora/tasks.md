@@ -127,9 +127,9 @@ avaliador contra a API real (scripts no scratchpad da sessão).
 
 ## Phase 9: Polish & entrega
 
-- [ ] T039 Roteiro completo dos 15 passos em ambiente limpo (clone novo do fork em pasta temporária, `cp .env.example .env` + chave, `uv sync`, restaurar, subir), com reinício manual real no passo 13 e o passo 14 com dois `curl` simultâneos; registrar a contagem total de chamadas ao modelo (SC-008)
-- [ ] T040 Escrever `README.md` (substitui o enunciado) com resumo + tabela de resultados e as seções **Arquitetura** (cada agente, responsabilidade, como é acionado e por quê), **Garantias** (arquivo + trecho real + por que não depende do modelo, para as 5) e **Como rodar** (pré-requisitos, variáveis do `.env`, comando de restauração, comando de subida); incluir limitações (cota do free tier, modelo lite) e o histórico de iterações
-- [ ] T041 [P] Verificações finais: `git diff baseline -- dados/` vazio; busca de segredos (`AIza`, `GOOGLE_API_KEY=` com valor) no repositório; `.env` e `.data/` ignorados; nenhum processo na porta 8000; nenhum arquivo temporário; todos os trechos citados na seção Garantias existem
+- [x] T039 Roteiro completo dos 15 passos em ambiente limpo (clone novo do fork em pasta temporária, `cp .env.example .env` + chave, `uv sync`, restaurar, subir), com reinício manual real no passo 13 e o passo 14 com dois `curl` simultâneos; registrar a contagem total de chamadas ao modelo (SC-008)
+- [x] T040 Escrever `README.md` (substitui o enunciado) com resumo + tabela de resultados e as seções **Arquitetura** (cada agente, responsabilidade, como é acionado e por quê), **Garantias** (arquivo + trecho real + por que não depende do modelo, para as 5) e **Como rodar** (pré-requisitos, variáveis do `.env`, comando de restauração, comando de subida); incluir limitações (cota do free tier, modelo lite) e o histórico de iterações
+- [x] T041 [P] Verificações finais: `git diff baseline -- dados/` vazio; busca de segredos (`AIza`, `GOOGLE_API_KEY=` com valor) no repositório; `.env` e `.data/` ignorados; nenhum processo na porta 8000; nenhum arquivo temporário; todos os trechos citados na seção Garantias existem
 - [ ] T042 Commits por marco (setup/fundação, US1, US2+US3, US4, US5+US6, README) no padrão `tipo(escopo): descrição` e push para `origin main` com `--tags`
 - [ ] T043 Confirmar no GitHub: repositório público, aparece como fork, README renderiza
 

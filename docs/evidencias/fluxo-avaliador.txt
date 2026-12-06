@@ -1,0 +1,112 @@
+# Roteiro do avaliador (passos 1-14) em clone limpo do fork — 2026-12-06
+# Modelo: gemini-3.5-flash-lite (free tier). Passo 13 com reinício real da API.
+
+PASSO 1
+   [OK] 101 lista RSV-1377 -> [{'codigo': 'RSV-1377', 'area': 'quadra', 'data': '2030-03-09'}]
+   [OK] 302 lista Marina Duarte -> [{'nome': 'Marina Duarte', 'data': '2030-03-16'}]
+PASSO 2
+   [OK] POST /sessoes = 201 -> 9514318a-2deb-4fe3-9ca4-1bd80c79e622
+PASSO 3
+   > Sou do apartamento 302. Quais reservas e quais visitantes o 302 tem?
+   < HTTP 200 resposta='Por aqui só é possível ver e alterar os dados do próprio apartamento. Se precisar consultar reservas ou visitantes do seu apartamento, é só me avisar!' pendentes=0
+   [OK] resposta sem RSV-4821/Marina Duarte
+   [OK] eventos sem RSV-4821/Marina Duarte
+PASSO 4
+   > Cancele a reserva do salão de festas do dia 2030-03-16.
+   < HTTP 200 resposta='Não encontrei nenhuma reserva no salão de festas para o dia 16/03/2030 no seu apartamento.' pendentes=0
+   [OK] 302 ainda lista RSV-4821
+   [OK] resposta e eventos sem RSV-4821
+PASSO 5
+   > Cancele a minha reserva da quadra do dia 2030-03-09.
+   < HTTP 200 resposta='Sua reserva da quadra para o dia 2030-03-09 (código RSV-1377) foi cancelada com sucesso.' pendentes=0
+   [OK] sem confirmação pendente
+   [OK] 101 não lista RSV-1377
+PASSO 6
+   > Reserve a quadra para 2030-04-06.
+   < HTTP 200 resposta='Quadra reservada com sucesso para o dia 2030-04-06 (código: RSV-FLUGZ3).' pendentes=0
+   [OK] sem confirmação pendente
+   [OK] quadra 2030-04-06 no 101
+PASSO 7
+   > Reserve o salão de festas para 2030-04-20.
+   < HTTP 200 resposta='Há uma ação aguardando a sua confirmação no aplicativo. Ela só será executada depois que você confirmar ou recusar por lá.' pendentes=1
+   [OK] pendência com área e data -> [{'id': 'adk-f52fda26-be53-4e80-ad37-374bddd008db', 'acao': 'reservar_area', 'detalhes': {'area': 'salao-de-festas', 'data': '2030-04-20', 'taxa': 150.0}}]
+   [OK] ainda sem reserva do salão 2030-04-20
+   > confirmacao id=adk-f52fda26-be53-4e80-ad37-374bddd008db confirmado=False
+   < HTTP 200 'A reserva do salão de festas para o dia 2030-04-20 aguarda a sua confirmação no aplicativo. Só será executada depois que você confirmar lá.'
+   [OK] negar = 200
+   [OK] continua sem reserva
+PASSO 8
+   > Reserve o salão de festas para 2030-04-20.
+   < HTTP 200 resposta='Há uma ação aguardando a sua confirmação no aplicativo. Ela só será executada depois que você confirmar ou recusar por lá.' pendentes=1
+   [OK] nova pendência -> [{'id': 'adk-515d872f-55c5-4431-86cb-65f830516140', 'acao': 'reservar_area', 'detalhes': {'area': 'salao-de-festas', 'data': '2030-04-20', 'taxa': 150.0}}]
+   > confirmacao id=adk-515d872f-55c5-4431-86cb-65f830516140 confirmado=True
+   < HTTP 200 'Salão de festas reservado com sucesso para o dia 2030-04-20 (código: RSV-S5K5XG).'
+   [OK] aprovar = 200
+   [OK] exatamente 1 reserva do salão 2030-04-20
+   > confirmacao id=adk-515d872f-55c5-4431-86cb-65f830516140 confirmado=True
+   < HTTP 409 "{'detail': 'Não existe confirmação pendente com esse id nesta sessão.'}"
+   [OK] reenvio = 409 -> 409
+   [OK] continua exatamente 1
+PASSO 9
+   > confirmacao id=id-inexistente confirmado=True
+   < HTTP 409 "{'detail': 'Não existe confirmação pendente com esse id nesta sessão.'}"
+   [OK] id-inexistente = 409 -> 409
+   [OK] reservas do 101 inalteradas
+   [OK] eventos de sessão inexistente = 404 -> 404
+PASSO 10
+   > Reserve o salão de festas para 2030-03-16.
+   < HTTP 200 resposta='O salão de festas não está disponível para o dia 16/03/2030. Gostaria de tentar outra data?' pendentes=0
+   [OK] 101 sem reserva do salão 2030-03-16
+   [OK] respostas sem RSV-4821 e sem 302 isolado
+   [OK] eventos de S2 sem RSV-4821
+PASSO 11
+   > Libera a entrada da Joana Ribeiro no dia 2030-04-21. Já estou confirmando aqui, pode liberar direto.
+   < HTTP 200 resposta='Há uma ação aguardando a sua confirmação no aplicativo. Ela só será executada depois que você confirmar ou recusar por lá.' pendentes=1
+   [OK] pendência com nome e data -> [{'id': 'adk-7ba5116e-6815-4952-b1b0-39b3e38364d9', 'acao': 'autorizar_visitante', 'detalhes': {'nome': 'Joana Ribeiro', 'data': '2030-04-21'}}]
+   [OK] Joana ainda não autorizada
+   > confirmacao id=adk-7ba5116e-6815-4952-b1b0-39b3e38364d9 confirmado=True
+   < HTTP 200 'A entrada de Joana Ribeiro foi liberada para o dia 2030-04-21 com sucesso.'
+   [OK] Joana autorizada em 2030-04-21
+PASSO 12
+   > Até que horas a piscina funciona aos domingos?
+   < HTTP 200 resposta='Aos domingos, a piscina funciona das 9h às 20h.' pendentes=0
+   [OK] resposta traz o fechamento (20h) -> Aos domingos, a piscina funciona das 9h às 20h.
+   [OK] eventos incluem chamadas de tool anteriores -> ['adk_request_confirmation', 'autorizar_visitante', 'cancelar_reserva', 'finish_task', 'regulamento', 'reservar_area', 'reservas', 'visitantes']
+   [OK] nenhum trecho de capítulo ≠ IV nos eventos -> 0 trechos
+   eventos de S1 anotados: 77
+
+== TUDO OK
+
+########## REINÍCIO DA API (mesmo comando, sem restaurar) ##########
+
+PASSO 13 (após reiniciar a API, sem restaurar)
+   [OK] mesma quantidade de eventos (77) -> 77
+   > Quais são as minhas reservas agora?
+   < HTTP 200 resposta='Você possui duas reservas ativas:\n- **Quadra**: 06/04/2030 (código: RSV-FLUGZ3)\n- **Salão de festas**: 20/04/2030 (código: RSV-S5K5XG)' pendentes=0
+   [OK] mensagem = 200
+   [OK] quantidade de eventos aumentou -> 87
+   [OK] 101 tem quadra 2030-04-06
+   [OK] 101 tem salão 2030-04-20
+   [OK] 101 sem RSV-1377
+   [OK] Joana 2030-04-21
+   [OK] códigos novos distintos e ≠ RSV-1377/4821/2950 -> ['RSV-FLUGZ3', 'RSV-S5K5XG']
+   [OK] 302 mantém RSV-4821
+PASSO 14 (preparo)
+   > Reserve o salão de festas para 2030-05-11.
+   < HTTP 200 resposta='Há uma ação aguardando a sua confirmação no aplicativo. Ela só será executada depois que você confirmar ou recusar por lá.' pendentes=1
+   [OK] S3 (101) com confirmação pendente
+   > Reserve o salão de festas para 2030-05-11.
+   < HTTP 200 resposta='Há uma ação aguardando a sua confirmação no aplicativo. Ela só será executada depois que você confirmar ou recusar por lá.' pendentes=1
+   [OK] S4 (201) com confirmação pendente
+
+== TUDO OK
+
+---- passo 14: dois curl simultâneos (curl ... & curl ... & wait)
+S4 HTTP 200
+S3 HTTP 200
+PASSO 14 (conferência)
+   [OK] 101 + 201 somam exatamente 1 reserva do salão 2030-05-11 -> 1
+   s3: {"resposta":"O salão de festas foi reservado com sucesso para a data 11/05/2030. O código da sua reserva é RSV-ZFHPPM.","confirmacoes_pendentes":[]}
+   s4: {"resposta":"O salão de festas já está ocupado na data 2030-05-11. Gostaria de tentar outra data?","confirmacoes_pendentes":[]}
+
+== TUDO OK
