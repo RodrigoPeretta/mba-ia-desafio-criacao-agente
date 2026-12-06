@@ -1,0 +1,20 @@
+[project]
+name = "aurora"
+version = "1.0.0"
+description = "Assistente virtual do Residencial Aurora (Google ADK + FastAPI)"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "google-adk==2.16.0",
+    "fastapi",
+    "uvicorn",
+    "python-dotenv",
+]
+
+[project.scripts]
+aurora-api = "aurora.cli:api"
+aurora-restaurar = "aurora.cli:restaurar"
+
+[build-system]
+requires = ["uv_build>=0.8,<1"]
+build-backend = "uv_build"
